@@ -664,3 +664,10 @@ textarea { resize: vertical; line-height: 1.7; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* スマートフォンでは、押す部品の高さを44px以上にそろえる(空き状況のマスも含む) */
+@media (max-width: 56rem) {
+  button, select, .menu-book,
+  input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]) { min-height: 2.75rem !important; }
+  .avail td button, .avail td span { height: 2.75rem; line-height: 2.75rem; }
+}
