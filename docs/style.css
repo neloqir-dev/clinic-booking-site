@@ -21,6 +21,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+/* display を指定した部品でも、hidden 属性で確実に隠す */
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -42,6 +44,7 @@ button, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 
 h2 {
+  text-wrap: balance;
   font-weight: 900;
   font-size: var(--step-3);
   line-height: 1.3;
@@ -166,6 +169,28 @@ h2 {
 .menu-name { font-weight: 700; font-size: var(--step-1); }
 .menu-time { text-align: right; }
 .menu-price { text-align: right; font-weight: 900; font-size: var(--step-1); }
+.menu-notes { max-width: 44rem; margin-top: 2rem; display: grid; gap: 1rem; }
+.menu-notes dt { font-weight: 900; }
+.menu-notes dd { font-size: 0.97rem; }
+
+/* ---------- 施術する人 ---------- */
+.staff { padding: 0 0 5rem; }
+.staff-grid { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: start; max-width: 44rem; }
+.staff-mark {
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 2rem;
+  background: var(--ai);
+  color: var(--warm);
+  font-weight: 900;
+  font-size: 3.2rem;
+  line-height: 6.5rem;
+  text-align: center;
+}
+.staff-name { font-weight: 900; font-size: var(--step-2); line-height: 1.4; margin-bottom: 0.4rem; }
+.staff .small { margin-top: 0.75rem; }
+.phone { margin-top: 1.25rem; font-weight: 700; }
+.phone strong { font-weight: 900; font-size: var(--step-2); margin-left: 0.5rem; letter-spacing: 0.04em; }
 
 /* ---------- はじめての方へ ---------- */
 .first { padding: 5rem 0; }
@@ -252,59 +277,106 @@ h2 {
 .choice-name { font-weight: 700; }
 .choice-fact { font-size: 0.95rem; white-space: nowrap; }
 
-.days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.5rem;
+/* 入力 → 確認 → 完了 の進み具合 */
+.stages {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 2.5rem;
+  max-width: 30rem;
+  scroll-margin-top: 5.5rem;
 }
-.day {
-  position: relative;
+.stages li {
+  flex: 1;
+  text-align: center;
+  font-weight: 700;
+  padding: 0.5rem 0.5rem 0.5rem 1.4rem;
+  background: var(--mist);
+  color: var(--ai-soft);
+  clip-path: polygon(0 0, calc(100% - 0.9rem) 0, 100% 50%, calc(100% - 0.9rem) 100%, 0 100%, 0.9rem 50%);
+}
+.stages li:first-child {
+  padding-left: 0.5rem;
+  border-radius: 0.6rem 0 0 0.6rem;
+  clip-path: polygon(0 0, calc(100% - 0.9rem) 0, 100% 50%, calc(100% - 0.9rem) 100%, 0 100%);
+}
+.stages li[aria-current="step"] { background: var(--ai); color: var(--bone); }
+
+/* 1週間の空き状況の表 */
+.week-nav {
   display: grid;
-  justify-items: center;
-  gap: 0.1rem;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.week-nav p { text-align: center; font-weight: 700; }
+.week-nav button {
   background: var(--white);
-  border: 2px solid var(--mist);
-  border-radius: 1rem;
-  padding: 0.6rem 0.2rem 0.7rem;
-  line-height: 1.3;
+  border: 2px solid var(--ai);
+  border-radius: 0.8rem;
+  padding: 0.4rem 0.9rem;
+  font-weight: 700;
+  font-size: 0.95rem;
   cursor: pointer;
 }
-.day-week { font-size: var(--step--1); }
-.day-num { font-weight: 900; font-size: var(--step-2); line-height: 1.1; }
-.day-month {
-  position: absolute;
-  top: -0.7rem;
-  left: 0.5rem;
-  background: var(--ai);
-  color: var(--bone);
+.week-nav button:disabled { border-color: var(--mist); color: var(--ai-soft); cursor: not-allowed; }
+
+.avail-wrap { background: var(--white); border-radius: 1rem; padding: 0.4rem; }
+.avail { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.avail th, .avail td { border-bottom: 1px solid var(--mist); padding: 0; text-align: center; }
+.avail tbody tr:last-child th, .avail tbody tr:last-child td { border-bottom: 0; }
+.avail-corner { width: 3.6rem; font-size: 0.75rem; font-weight: 500; color: var(--ai-soft); }
+.avail-day { padding: 0.4rem 0 0.5rem !important; line-height: 1.3; }
+.avail-day span { display: block; }
+.avail-week { font-size: var(--step--1); }
+.avail-date { font-weight: 900; font-size: 1.05rem; }
+.avail-closed { font-size: 0.7rem; font-weight: 500; }
+.avail-day.is-closed { color: var(--ai-soft); }
+.avail-time { font-size: 0.9rem; font-weight: 700; }
+.avail td button, .avail td span {
+  display: block;
+  width: 100%;
+  height: 2.3rem;
+  line-height: 2.3rem;
+  font-size: 1.15rem;
+}
+.avail td button {
+  background: transparent;
+  border: 0;
   border-radius: 0.5rem;
-  padding: 0 0.45rem;
+  font-weight: 900;
+  color: var(--ai);
+  cursor: pointer;
+}
+.avail td button:hover { background: var(--warm-pale); }
+.avail td button[aria-pressed="true"] { background: var(--warm); box-shadow: inset 0 0 0 2px var(--ai); }
+.avail td.is-taken span { color: var(--ai-soft); }
+.avail td.is-none { background: var(--bone); }
+.avail td.is-none span { color: var(--mist); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.25rem;
+  margin-top: 0.75rem;
+  font-size: var(--step--1);
+}
+.mark { font-weight: 900; margin-right: 0.35rem; }
+.mark-taken, .mark-none { color: var(--ai-soft); }
+.times-hint { margin-top: 0.5rem; font-size: var(--step--1); color: var(--ai-soft); }
+
+.badge {
+  display: inline-block;
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--warm);
   font-size: 0.75rem;
   font-weight: 700;
+  line-height: 1.6;
+  vertical-align: 0.15em;
+  white-space: nowrap;
 }
-.day-closed { font-size: 0.75rem; }
-.day:disabled { background: transparent; border-style: dashed; border-color: var(--ai-soft); color: var(--ai-soft); cursor: not-allowed; }
-.day:disabled .day-num { font-size: var(--step-1); font-weight: 500; }
-.day[aria-pressed="true"] { background: var(--warm); border-color: var(--ai); }
-
-.times {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-}
-.times:empty { margin-top: 0; }
-.time {
-  background: var(--white);
-  border: 2px solid var(--mist);
-  border-radius: 0.8rem;
-  padding: 0.55rem 0;
-  font-weight: 700;
-  cursor: pointer;
-}
-.time:disabled { background: transparent; color: var(--ai-soft); text-decoration: line-through; cursor: not-allowed; }
-.time[aria-pressed="true"] { background: var(--warm); border-color: var(--ai); }
-.times-hint { margin-top: 0.75rem; font-size: var(--step--1); color: var(--ai-soft); }
 
 .field { margin-bottom: 1.25rem; }
 .field > label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
@@ -342,17 +414,46 @@ textarea { resize: vertical; line-height: 1.7; }
 .summary dl div { padding: 0.8rem 0; border-top: 1px solid rgba(241, 244, 241, 0.3); }
 .summary dt { font-size: var(--step--1); color: var(--warm); font-weight: 700; }
 .summary dd { font-weight: 700; line-height: 1.6; }
-.summary .small { color: var(--mist); margin-top: 0.75rem; padding-top: 1rem; border-top: 1px solid rgba(241, 244, 241, 0.3); }
+.summary .small { color: var(--mist); margin-top: 0.75rem; }
+.summary dl + .small { padding-top: 1rem; border-top: 1px solid rgba(241, 244, 241, 0.3); }
+
+.confirm {
+  max-width: 40rem;
+  background: var(--white);
+  border: 2px solid var(--ai);
+  border-radius: 1.5rem;
+  padding: 2rem;
+}
+.confirm:focus, .after:focus { outline: none; }
+.confirm h3 { font-weight: 900; font-size: var(--step-2); line-height: 1.4; margin-bottom: 0.4rem; }
+.confirm-list { margin: 1.5rem 0 1rem; border-top: 2px solid var(--ai); }
+.confirm-list div {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--mist);
+}
+.confirm-list dt { font-size: var(--step--1); font-weight: 700; color: var(--ai-soft); padding-top: 0.15rem; }
+.confirm-list dd { font-weight: 700; white-space: pre-line; overflow-wrap: anywhere; }
+.confirm-actions { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+.button-plain {
+  background: transparent;
+  border: 2px solid var(--ai);
+  border-radius: 1rem;
+  padding: 0.7rem 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#again { margin-top: 1.25rem; }
 
 .after {
-  margin-top: 3rem;
   background: var(--warm-pale);
   border: 2px solid var(--ai);
   border-radius: 1.5rem;
   padding: 2rem;
   scroll-margin-top: 5.5rem;
 }
-.after:focus { outline: none; }
 .after h3 { font-weight: 900; font-size: var(--step-2); line-height: 1.4; }
 .after-receipt { font-weight: 700; margin: 0.25rem 0 0.75rem; }
 .after-receipt strong { font-weight: 900; font-size: var(--step-1); margin-left: 0.4rem; }
@@ -413,10 +514,17 @@ textarea { resize: vertical; line-height: 1.7; }
   .summary { position: static; order: -1; }
   .choice { grid-template-columns: auto 1fr; }
   .choice-fact { grid-column: 2; }
-  .days { gap: 0.35rem; }
-  .day { border-radius: 0.7rem; padding: 0.5rem 0 0.55rem; }
-  .day-num { font-size: 1.3rem; }
-  .day-month { left: 0.2rem; }
+  .week-nav { grid-template-columns: 1fr 1fr; }
+  .week-nav p { grid-column: 1 / -1; grid-row: 1; }
+  .avail-corner { width: 2.9rem; }
+  .avail-time { font-size: 0.8rem; }
+  .avail-date { font-size: 0.9rem; }
+  .avail-week { font-size: 0.75rem; }
+  .staff { padding-bottom: 3.5rem; }
+  .staff-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  .staff-mark { width: 4.5rem; height: 4.5rem; border-radius: 1.4rem; font-size: 2.2rem; line-height: 4.5rem; }
+  .confirm { padding: 1.5rem; }
+  .confirm-list div { grid-template-columns: 1fr; gap: 0; }
   .behind-grid { grid-template-columns: 1fr; }
   .after { padding: 1.5rem; }
 }

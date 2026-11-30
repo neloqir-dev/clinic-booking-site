@@ -130,3 +130,29 @@ test("ページ内のリンク先が、すべて存在する", () => {
   const html = fs.readFileSync(path.join(__dirname, "../docs/index.html"), "utf8");
   for (const m of html.matchAll(/href="#([^"]+)"/g)) assert.ok(html.includes(`id="${m[1]}"`), m[1]);
 });
+
+test("1週間の空き状況の表は、横が7日、縦が時刻で、状態が3種類ある", () => {
+  const taken = (date, time) => date === "2026-12-01" && time === "10:00";
+  const week = Logic.weekTable(TODAY, 0, "back", S, taken);
+  assert.deepEqual(week.days.map((d) => d.date), [
+    "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07"
+  ]);
+  assert.equal(week.rows[0].time, "10:00");
+  assert.equal(week.rows.at(-1).time, "19:00");
+  const at = (time, date) => week.rows.find((r) => r.time === time).cells.find((c) => c.date === date).state;
+  assert.equal(at("10:00", "2026-12-01"), "taken");
+  assert.equal(at("10:30", "2026-12-01"), "open");
+  assert.equal(at("10:00", "2026-12-02"), "none"); // 定休日
+  assert.equal(at("17:00", "2026-12-05"), "open"); // 土曜は18時まで。40分なら17:00は受けられる
+  assert.equal(at("17:30", "2026-12-05"), "none"); // 17:30からは終わらない
+});
+
+test("予約できる期間は2週に分かれ、2週目は8日目から始まる", () => {
+  assert.equal(Logic.weekCount(S), 2);
+  assert.equal(Logic.weekTable(TODAY, 1, "back", S).days[0].date, "2026-12-08");
+  assert.equal(Logic.weekTable(TODAY, 1, "back", S).days.length, 7);
+});
+
+test("はじめての方向けのメニューは1つだけ", () => {
+  assert.deepEqual(Logic.MENUS.filter((m) => m.firstVisit).map((m) => m.id), ["first"]);
+});

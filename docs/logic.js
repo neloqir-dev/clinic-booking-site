@@ -7,7 +7,7 @@
   "use strict";
 
   var MENUS = [
-    { id: "first", name: "はじめての方(検査つき)", minutes: 60, price: 5500 },
+    { id: "first", name: "はじめての方(検査つき)", minutes: 60, price: 5500, firstVisit: true },
     { id: "neck", name: "首と肩の調整", minutes: 40, price: 4400 },
     { id: "back", name: "背中と腰の調整", minutes: 40, price: 4400 },
     { id: "pelvis", name: "骨盤と姿勢の調整", minutes: 60, price: 6600 },
@@ -98,6 +98,36 @@
       slots.push(toTime(t));
     }
     return slots;
+  }
+
+  var WEEK_DAYS = 7;
+
+  // 予約できる期間を、7日ずつに分けたときの週の数
+  function weekCount(settings) {
+    return Math.ceil(settings.daysAhead / WEEK_DAYS);
+  }
+
+  // 1週間分の空き状況の表。横が日にち、縦が時刻。
+  // マスの state は open(予約できる)、taken(予約済み)、none(定休日・営業時間外)。
+  function weekTable(today, weekIndex, menuId, settings, taken) {
+    var days = listDays(today, settings).slice(weekIndex * WEEK_DAYS, (weekIndex + 1) * WEEK_DAYS);
+    var slotsByDay = days.map(function (day) { return timeSlots(day.date, menuId, settings); });
+    var times = [];
+    slotsByDay.forEach(function (slots) {
+      slots.forEach(function (time) { if (times.indexOf(time) === -1) times.push(time); });
+    });
+    times.sort();
+    var rows = times.map(function (time) {
+      return {
+        time: time,
+        cells: days.map(function (day, i) {
+          var state = slotsByDay[i].indexOf(time) === -1 ? "none"
+            : (taken && taken(day.date, time)) ? "taken" : "open";
+          return { date: day.date, time: time, state: state };
+        })
+      };
+    });
+    return { days: days, rows: rows };
   }
 
   // 見本の画面で「埋まっている枠」を作る。日付と時刻から決まるので、開くたびに変わらない。
@@ -237,6 +267,8 @@
     addDays: addDays,
     weekday: weekday,
     listDays: listDays,
+    weekCount: weekCount,
+    weekTable: weekTable,
     timeSlots: timeSlots,
     isTakenInDemo: isTakenInDemo,
     normalize: normalize,

@@ -53,6 +53,10 @@
         <h2 id="menu-title">メニューと料金</h2>
         <p class="lead">料金はすべて税込です。回数券や、追加の料金はありません。</p>
         <ul class="menu-list" id="menu-list"></ul>
+        <dl class="menu-notes">
+          <div><dt>時間について</dt><dd>表の時間は、施術そのものの長さです。はじめての回は、お話と着替えのために10分前にお越しください。</dd></div>
+          <div><dt>お支払い</dt><dd>当日に店頭でお願いします。現金、クレジットカード、交通系ICカードが使えます。</dd></div>
+        </dl>
       </div>
     </section>
 
@@ -67,6 +71,18 @@
       </ol>
     </section>
 
+    <section class="wrap staff" aria-labelledby="staff-title">
+      <h2 id="staff-title">施術する人</h2>
+      <div class="staff-grid">
+        <div class="staff-mark" aria-hidden="true">骨</div>
+        <div>
+          <p class="staff-name">見本 まこと</p>
+          <p>院長。予約の時間はすべて、ひとりで担当します。毎回ちがう人に一から説明する必要はありません。前回のお話と体の様子を記録して、次の回に引きつぎます。</p>
+          <p class="small">この人物は、見本のために用意した架空の施術者です。</p>
+        </div>
+      </div>
+    </section>
+
     <section class="band" id="hours" aria-labelledby="hours-title">
       <div class="wrap hours-grid">
         <div>
@@ -78,7 +94,9 @@
               <tr><th scope="row">水</th><td>お休み</td></tr>
             </tbody>
           </table>
-          <p class="small">予約のみで受けています。前日までにご予約ください。</p>
+          <p class="small">予約のみで受けています。ネットでの予約は、前日の23時59分までです。</p>
+          <p class="phone">お電話 <strong>000-0000-0000</strong></p>
+          <p class="small">当日のご予約と、空きが見つからないときは、お電話でご相談ください。(見本のための、つながらない番号です)</p>
         </div>
         <div>
           <svg class="route" viewBox="0 0 420 150" role="img" aria-label="見本駅の北口から、せぼね堂まで歩いて4分の道のり">
@@ -100,7 +118,13 @@
       <h2 id="book-title">予約する</h2>
       <p class="lead" id="book-mode"></p>
 
-      <div class="book-grid">
+      <ol class="stages" id="stages" aria-label="予約の進み具合">
+        <li data-stage="input" aria-current="step">入力</li>
+        <li data-stage="confirm">確認</li>
+        <li data-stage="done">完了</li>
+      </ol>
+
+      <div class="book-grid" id="stage-input">
         <form id="book-form" novalidate>
           <fieldset class="step">
             <legend><span class="step-no">1</span>メニューを選ぶ</legend>
@@ -110,10 +134,21 @@
 
           <fieldset class="step">
             <legend><span class="step-no">2</span>日にちと時刻を選ぶ</legend>
-            <div class="days" id="days" role="group" aria-label="日にち"></div>
-            <p class="error" id="e-date" hidden></p>
-            <div class="times" id="times" role="group" aria-label="時刻"></div>
+            <div class="week-nav">
+              <button type="button" id="week-prev">前の1週間</button>
+              <p id="week-label" aria-live="polite"></p>
+              <button type="button" id="week-next">次の1週間</button>
+            </div>
+            <div class="avail-wrap">
+              <table class="avail" id="avail"></table>
+            </div>
+            <ul class="legend">
+              <li><span class="mark mark-open" aria-hidden="true">○</span>予約できます</li>
+              <li><span class="mark mark-taken" aria-hidden="true">×</span>予約済み</li>
+              <li><span class="mark mark-none" aria-hidden="true">−</span>受付なし(定休日・営業時間の外)</li>
+            </ul>
             <p class="times-hint" id="times-hint"></p>
+            <p class="error" id="e-date" hidden></p>
             <p class="error" id="e-time" hidden></p>
           </fieldset>
 
@@ -145,7 +180,7 @@
             </div>
           </fieldset>
 
-          <button class="button button-wide" type="submit" id="submit">この内容で予約する</button>
+          <button class="button button-wide" type="submit" id="to-confirm">内容を確認する</button>
           <p class="notice" id="notice" role="status" hidden></p>
         </form>
 
@@ -156,14 +191,28 @@
             <div><dt>日時</dt><dd id="s-when">まだ選んでいません</dd></div>
             <div><dt>料金</dt><dd id="s-price">メニューを選ぶと表示されます</dd></div>
           </dl>
-          <p class="small">お支払いは、当日に店頭でお願いします。変更や取り消しは、前日までにご連絡ください。</p>
+          <p class="small">お支払いは、当日に店頭でお願いします。</p>
+          <p class="small">変更と取り消しは、前日の23時59分までにご連絡ください。当日の変更は、お電話でお願いします。</p>
         </aside>
+      </div>
+
+      <div class="confirm" id="stage-confirm" hidden tabindex="-1">
+        <h3>この内容で予約します</h3>
+        <p>まだ予約は確定していません。内容を確かめて、下のボタンを押してください。</p>
+        <dl class="confirm-list" id="confirm-list"></dl>
+        <p class="small">変更と取り消しは、前日の23時59分までにご連絡ください。お支払いは、当日に店頭でお願いします。</p>
+        <div class="confirm-actions">
+          <button class="button button-wide" type="button" id="submit">この内容で予約する</button>
+          <button class="button-plain" type="button" id="back">入力に戻る</button>
+        </div>
+        <p class="notice" id="confirm-notice" role="status" hidden></p>
       </div>
 
       <div class="after" id="after" hidden tabindex="-1">
         <h3>予約を受け付けました</h3>
         <p class="after-receipt">受付番号 <strong id="after-receipt"></strong></p>
         <p id="after-text"></p>
+        <button class="button-plain" type="button" id="again">続けて、別の予約をする</button>
         <div class="behind">
           <h4>このとき、お店の側で起きること</h4>
           <p class="small">予約が入ると、お店には通知が届き、予約の表に1行が自動で足されます。下は、今の予約で届く内容です。</p>

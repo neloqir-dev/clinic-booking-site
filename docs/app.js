@@ -7,7 +7,7 @@
   var endpoint = (window.BOOKING_ENDPOINT || "").trim();
   var isDemo = !endpoint;
 
-  var state = { part: "", menu: "", date: "", time: "" };
+  var state = { part: "", menu: "", date: "", time: "", week: 0 };
   var bookedHere = {}; // この画面で受け付けた枠(見本のときに、同じ枠を二度取れないようにする)
   var sequence = 0;
 
@@ -116,10 +116,16 @@
   }
 
   // ---------- メニューの一覧 ----------
+  function firstBadge() {
+    return el("span", { class: "badge" }, "はじめての方");
+  }
+
   function drawMenuList() {
     Logic.MENUS.forEach(function (menu) {
       var li = el("li");
-      li.appendChild(el("span", { class: "menu-name" }, menu.name));
+      var name = el("span", { class: "menu-name" }, menu.name);
+      if (menu.firstVisit) name.appendChild(firstBadge());
+      li.appendChild(name);
       li.appendChild(el("span", { class: "menu-time" }, menu.minutes + "分"));
       li.appendChild(el("span", { class: "menu-price" }, Logic.formatPrice(menu.price)));
       $("menu-list").appendChild(li);
@@ -133,7 +139,9 @@
       var input = el("input", { type: "radio", name: "menu", value: menu.id });
       input.addEventListener("change", function () { chooseMenu(menu.id); });
       label.appendChild(input);
-      label.appendChild(el("span", { class: "choice-name" }, menu.name));
+      var name = el("span", { class: "choice-name" }, menu.name);
+      if (menu.firstVisit) name.appendChild(firstBadge());
+      label.appendChild(name);
       label.appendChild(el("span", { class: "choice-fact" }, menu.minutes + "分 " + Logic.formatPrice(menu.price)));
       $("menu-choices").appendChild(label);
     });
@@ -145,90 +153,114 @@
     if (input) input.checked = true;
     // メニューの長さが変わると、選んでいた時刻から始められなくなることがある
     if (state.date && state.time && Logic.timeSlots(state.date, menuId, settings).indexOf(state.time) === -1) {
+      state.date = "";
       state.time = "";
     }
-    drawTimes();
+    drawWeek();
     drawSummary();
   }
 
-  // ---------- 予約: 日にちと時刻 ----------
-  function drawDays() {
-    var box = $("days");
-    box.textContent = "";
-    Logic.listDays(today, settings).forEach(function (day) {
+  // ---------- 予約: 1週間の空き状況の表 ----------
+  var MARKS = { open: "○", taken: "×", none: "−" };
+  var WORDS = { open: "予約できます", taken: "予約済み", none: "受付なし" };
+
+  function drawWeek() {
+    // メニューを選ぶ前は、いちばん短いメニューの長さで空きを見せる
+    var menuId = state.menu || "neck";
+    var week = Logic.weekTable(today, state.week, menuId, settings, isTaken);
+    var table = $("avail");
+    table.textContent = "";
+
+    var head = el("tr");
+    head.appendChild(el("th", { scope: "col", class: "avail-corner" }, "時刻"));
+    week.days.forEach(function (day) {
       var p = day.date.split("-").map(Number);
-      var button = el("button", { type: "button", class: "day", "aria-pressed": String(day.date === state.date) });
-      button.appendChild(el("span", { class: "day-week" }, Logic.WEEKDAYS[day.weekday]));
-      button.appendChild(el("span", { class: "day-num" }, String(p[2])));
-      if (p[2] === 1 || day.date === Logic.addDays(today, 1)) {
-        button.appendChild(el("span", { class: "day-month" }, p[1] + "月"));
-      }
-      if (day.closed) {
-        button.disabled = true;
-        button.appendChild(el("span", { class: "day-closed" }, "休み"));
-        button.setAttribute("aria-label", Logic.formatDate(day.date) + " 定休日");
-      } else {
-        button.setAttribute("aria-label", Logic.formatDate(day.date));
-        button.addEventListener("click", function () {
-          state.date = day.date;
-          state.time = "";
-          drawDays();
-          drawTimes();
-          drawSummary();
-        });
-      }
-      box.appendChild(button);
+      var th = el("th", { scope: "col", class: "avail-day" + (day.closed ? " is-closed" : "") });
+      th.appendChild(el("span", { class: "avail-week" }, Logic.WEEKDAYS[day.weekday]));
+      th.appendChild(el("span", { class: "avail-date" }, p[1] + "/" + p[2]));
+      if (day.closed) th.appendChild(el("span", { class: "avail-closed" }, "休み"));
+      head.appendChild(th);
     });
+    var thead = el("thead");
+    thead.appendChild(head);
+    table.appendChild(thead);
+
+    var open = 0;
+    var tbody = el("tbody");
+    week.rows.forEach(function (row) {
+      var tr = el("tr");
+      tr.appendChild(el("th", { scope: "row", class: "avail-time" }, row.time));
+      row.cells.forEach(function (cell) {
+        var td = el("td", { class: "is-" + cell.state });
+        var label = Logic.formatDate(cell.date) + " " + cell.time + " " + WORDS[cell.state];
+        if (cell.state === "open") {
+          open++;
+          var selected = cell.date === state.date && cell.time === state.time;
+          var button = el("button", { type: "button", "aria-label": label, "aria-pressed": String(selected) }, MARKS.open);
+          button.addEventListener("click", function () {
+            state.date = cell.date;
+            state.time = cell.time;
+            drawWeek();
+            drawSummary();
+            var again = table.querySelector('button[aria-pressed="true"]');
+            if (again) again.focus();
+          });
+          td.appendChild(button);
+        } else {
+          td.appendChild(el("span", { "aria-label": label, role: "img" }, MARKS[cell.state]));
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+
+    var first = week.days[0], last = week.days[week.days.length - 1];
+    $("week-label").textContent = Logic.formatDate(first.date) + " から " + Logic.formatDate(last.date);
+    $("week-prev").disabled = state.week === 0;
+    $("week-next").disabled = state.week >= Logic.weekCount(settings) - 1;
+    $("times-hint").textContent = (state.menu
+      ? "「" + Logic.menu(state.menu).name + "」を始められる時刻です。"
+      : "メニューを選ぶと、その長さに合わせて表が変わります。") +
+      "この週は " + open + "枠が空いています。" +
+      (isDemo ? "(見本の空き状況です)" : "");
   }
 
-  function drawTimes() {
-    var box = $("times");
-    var hint = $("times-hint");
-    box.textContent = "";
-    if (!state.menu || !state.date) {
-      hint.textContent = !state.menu ? "メニューを選ぶと、始められる時刻が表示されます。" : "日にちを選ぶと、始められる時刻が表示されます。";
-      return;
-    }
-    var slots = Logic.timeSlots(state.date, state.menu, settings);
-    var open = 0;
-    slots.forEach(function (time) {
-      var taken = isTaken(state.date, time);
-      var button = el("button", { type: "button", class: "time", "aria-pressed": String(time === state.time) }, time);
-      if (taken) {
-        button.disabled = true;
-        button.setAttribute("aria-label", time + " 予約済み");
-      } else {
-        open++;
-        button.addEventListener("click", function () {
-          state.time = time;
-          drawTimes();
-          drawSummary();
-        });
-      }
-      box.appendChild(button);
-    });
-    hint.textContent = Logic.formatDate(state.date) + "は、" + open + "枠が空いています。線の引かれた時刻は予約済みです。";
-  }
+  $("week-prev").addEventListener("click", function () { state.week--; drawWeek(); });
+  $("week-next").addEventListener("click", function () { state.week++; drawWeek(); });
 
   function drawSummary() {
     var menu = Logic.menu(state.menu);
     $("s-menu").textContent = menu ? menu.name + "(" + menu.minutes + "分)" : "まだ選んでいません";
     $("s-price").textContent = menu ? Logic.formatPrice(menu.price) + "(税込)" : "メニューを選ぶと表示されます";
-    if (state.date && state.time && menu) {
-      $("s-when").textContent = Logic.formatDate(state.date) + " " + state.time + "〜" +
-        Logic.endTime({ time: state.time, menu: state.menu });
-    } else if (state.date) {
-      $("s-when").textContent = Logic.formatDate(state.date) + " 時刻はまだ選んでいません";
-    } else {
-      $("s-when").textContent = "まだ選んでいません";
-    }
+    $("s-when").textContent = state.date && state.time && menu
+      ? whenText({ date: state.date, time: state.time, menu: state.menu })
+      : "まだ選んでいません";
   }
 
-  // ---------- 予約: 送信 ----------
+  function whenText(input) {
+    return Logic.formatDate(input.date) + " " + input.time + "〜" + Logic.endTime(input);
+  }
+
+  // ---------- 予約: 入力 → 確認 → 完了 ----------
   var form = $("book-form");
   var notice = $("notice");
+  var pending = null; // 確認の画面に出している予約
   var FIELDS = ["menu", "date", "time", "name", "email", "phone", "note"];
-  var FOCUS = { menu: "#menu-choices input", date: "#days button:not(:disabled)", time: "#times button:not(:disabled)" };
+  var FOCUS = { menu: "#menu-choices input", date: "#avail button", time: "#avail button" };
+
+  function showStage(stage) {
+    $("stage-input").hidden = stage !== "input";
+    $("stage-confirm").hidden = stage !== "confirm";
+    $("after").hidden = stage !== "done";
+    Array.prototype.forEach.call($("stages").children, function (li) {
+      if (li.dataset.stage === stage) li.setAttribute("aria-current", "step");
+      else li.removeAttribute("aria-current");
+    });
+    var target = stage === "confirm" ? $("stage-confirm") : stage === "done" ? $("after") : null;
+    if (target) target.focus();
+    $("stages").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
 
   function showErrors(errors) {
     var first = null;
@@ -247,10 +279,10 @@
     if (first && first.focus) first.focus();
   }
 
-  function showNotice(message, isError) {
-    notice.hidden = false;
-    notice.textContent = message;
-    notice.classList.toggle("is-error", !!isError);
+  function showNotice(box, message, isError) {
+    box.hidden = false;
+    box.textContent = message;
+    box.classList.toggle("is-error", !!isError);
   }
 
   function readInput() {
@@ -266,12 +298,34 @@
     });
   }
 
-  function showAfter(input, receipt, withBehind) {
+  function showConfirm(input) {
     var menu = Logic.menu(input.menu);
-    $("after").hidden = false;
+    var list = $("confirm-list");
+    list.textContent = "";
+    [
+      ["メニュー", menu.name + "(" + menu.minutes + "分)"],
+      ["日時", whenText(input)],
+      ["料金", Logic.formatPrice(menu.price) + "(税込)"],
+      ["お名前", input.name],
+      ["メールアドレス", input.email],
+      ["電話番号", input.phone || "入力なし"],
+      ["気になること", input.note || "入力なし"]
+    ].forEach(function (pair) {
+      var div = el("div");
+      div.appendChild(el("dt", {}, pair[0]));
+      div.appendChild(el("dd", {}, pair[1]));
+      list.appendChild(div);
+    });
+    pending = input;
+    $("confirm-notice").hidden = true;
+    showStage("confirm");
+  }
+
+  function showDone(input, receipt, withBehind) {
+    var menu = Logic.menu(input.menu);
     $("after-receipt").textContent = receipt;
-    $("after-text").textContent = input.name + " 様、" + Logic.formatDate(input.date) + " " + input.time +
-      "から「" + menu.name + "」でお待ちしています。" +
+    $("after-text").textContent = input.name + " 様、" + whenText(input) +
+      "の「" + menu.name + "」でお待ちしています。" +
       (isDemo ? "(見本のため、実際には送信していません)" : "確認のメールをお送りしました。");
     document.querySelector(".behind").hidden = !withBehind;
     if (withBehind) {
@@ -286,22 +340,29 @@
       row.appendChild(tr);
     }
     bookedHere[input.date + " " + input.time] = true;
+    pending = null;
+    state.date = "";
     state.time = "";
     form.elements.name.value = "";
     form.elements.email.value = "";
     form.elements.phone.value = "";
     form.elements.note.value = "";
     notice.hidden = true;
-    drawTimes();
+    drawWeek();
     drawSummary();
-    $("after").focus();
-    $("after").scrollIntoView({ block: "start", behavior: "smooth" });
+    showStage("done");
+  }
+
+  function backToInput(errors, message) {
+    showStage("input");
+    showErrors(errors || {});
+    if (message) showNotice(notice, message, true);
   }
 
   function submitReal(input) {
     var button = $("submit");
     button.disabled = true;
-    showNotice("送信しています。", false);
+    showNotice($("confirm-notice"), "送信しています。", false);
     // text/plain で送ると、ブラウザの事前確認(プリフライト)が不要になり、受付の仕組みで受け取れる
     return fetch(endpoint, {
       method: "POST",
@@ -312,12 +373,11 @@
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
     }).then(function (result) {
-      if (result.ok) { showAfter(input, result.receipt, false); return; }
+      if (result.ok) { showDone(input, result.receipt, false); return; }
       var errors = result.errors || {};
-      showErrors(errors);
-      showNotice(errors.form || errors.time || errors.date || "入力内容をご確認ください。", true);
+      backToInput(errors, errors.form || errors.time || errors.date || "入力内容をご確認ください。");
     }).catch(function () {
-      showNotice("送信できませんでした。通信の状態を確かめて、もう一度お試しください。", true);
+      showNotice($("confirm-notice"), "送信できませんでした。通信の状態を確かめて、もう一度お試しください。", true);
     }).then(function () { button.disabled = false; });
   }
 
@@ -325,29 +385,37 @@
     event.preventDefault();
     var input = readInput();
     var checked = Logic.validate(input, today, settings, isTaken);
-    if (checked.spam) { showNotice("予約を受け付けました。", false); return; }
+    if (checked.spam) { showNotice(notice, "予約を受け付けました。", false); return; }
     showErrors(checked.errors);
     if (!checked.ok) {
-      showNotice("入力内容をご確認ください。", true);
+      showNotice(notice, "入力内容をご確認ください。", true);
       return;
     }
+    notice.hidden = true;
+    showConfirm(input);
+  });
+
+  $("back").addEventListener("click", function () { backToInput(); });
+  $("again").addEventListener("click", function () { showStage("input"); });
+
+  $("submit").addEventListener("click", function () {
+    if (!pending) return;
     if (isDemo) {
       sequence++;
-      showAfter(input, Logic.receiptNumber(today, sequence), true);
+      showDone(pending, Logic.receiptNumber(today, sequence), true);
     } else {
-      submitReal(input);
+      submitReal(pending);
     }
   });
 
   // ---------- はじめの表示 ----------
   $("book-mode").textContent = isDemo
-    ? "明日から14日先まで選べます。見本のため、埋まっている枠は自動で作ったもので、入力した内容は送信も保存もされません。"
-    : "明日から14日先まで選べます。送信すると、確認のメールが届きます。";
+    ? "明日から14日先まで、前日の23時59分まで予約できます。見本のため、予約済みの枠は自動で作ったもので、入力した内容は送信も保存もされません。"
+    : "明日から14日先まで、前日の23時59分まで予約できます。予約すると、確認のメールが届きます。";
   drawSpine();
   drawParts();
   drawMenuList();
   drawMenuChoices();
-  drawDays();
-  drawTimes();
+  drawWeek();
   drawSummary();
 })();
