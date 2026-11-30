@@ -156,3 +156,15 @@ test("予約できる期間は2週に分かれ、2週目は8日目から始ま�
 test("はじめての方向けのメニューは1つだけ", () => {
   assert.deepEqual(Logic.MENUS.filter((m) => m.firstVisit).map((m) => m.id), ["first"]);
 });
+
+test("ページで使っている写真は、すべてREADMEに出どころを書いてある", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../docs/index.html"), "utf8");
+  const readme = fs.readFileSync(path.join(__dirname, "../README.md"), "utf8");
+  const photos = [...html.matchAll(/src="images\/(photo-[^"]+)"/g)].map((m) => m[1]);
+  assert.ok(photos.length > 0);
+  for (const photo of photos) assert.ok(fs.existsSync(path.join(__dirname, "../docs/images", photo)), photo);
+  const sources = [...readme.matchAll(/https:\/\/www\.pexels\.com\/photo\/[^\s|]+/g)];
+  assert.equal(sources.length, photos.length);
+  assert.ok(readme.includes("MITライセンスの対象ではありません"));
+  assert.ok(html.includes("Pexels"));
+});
