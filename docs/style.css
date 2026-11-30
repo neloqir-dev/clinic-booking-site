@@ -405,7 +405,7 @@ h2 {
 .avail td button:hover { background: var(--warm-pale); }
 .avail td button[aria-pressed="true"] { background: var(--ai); color: var(--white); }
 .avail td.is-taken, .avail td.is-none { background: var(--shade); }
-.avail td.is-taken span { color: #9aa9a6; font-size: 0.9rem; }
+.avail td.is-taken span { color: #7c8d8a; font-size: 0.9rem; }
 .avail td.is-none span { color: #c3cdca; }
 
 .legend {
@@ -417,7 +417,7 @@ h2 {
 }
 .mark { font-weight: 700; margin-right: 0.35rem; }
 .mark-open { color: #c9781a; }
-.mark-taken, .mark-none { color: #9aa9a6; }
+.mark-taken, .mark-none { color: #7c8d8a; }
 .times-hint { margin-top: 0.5rem; font-size: var(--step--1); color: var(--ai-soft); }
 
 .badge {
@@ -554,7 +554,8 @@ textarea { resize: vertical; line-height: 1.7; }
 
 /* スマートフォンで、画面の下に留める予約のボタン */
 .bottom-book { display: none; }
-.footer p + p { margin-top: 0.5rem; }
+.footer p + p { margin-top: 0.25rem; }
+.footer a { display: inline-block; padding: 0.6rem 0; }
 
 /* ---------- 狭い画面 ---------- */
 @media (max-width: 56rem) {
@@ -580,6 +581,8 @@ textarea { resize: vertical; line-height: 1.7; }
   .bottom-book.is-hidden { transform: translateY(110%); }
   .bottom-book .button { display: block; }
   .shop { padding-top: 1rem; }
+  .shop-name { display: none; } /* すぐ上の帯に店名があるので、くり返さない */
+  .brand { display: inline-block; padding: 0.25rem 0; }
   .shop .button { display: none; }
   .shop-facts { font-size: 0.8125rem; }
 
