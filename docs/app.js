@@ -11,6 +11,11 @@
   var bookedHere = {}; // この画面で受け付けた枠(見本のときに、同じ枠を二度取れないようにする)
   var sequence = 0;
 
+  // 動きを減らす設定にしている端末では、なめらかなスクロールを使わない
+  function calmMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
   function $(id) { return document.getElementById(id); }
 
   function el(tag, attrs, text) {
@@ -100,7 +105,7 @@
     $("advice-reason").textContent = advice.reason;
     $("advice-book").dataset.menu = advice.menu.id;
     if (focusAdvice && window.matchMedia("(max-width: 56rem)").matches) {
-      $("advice").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      $("advice").scrollIntoView({ block: "nearest", behavior: calmMotion() ? "auto" : "smooth" });
     }
   }
 
@@ -265,7 +270,7 @@
     });
     var target = stage === "confirm" ? $("stage-confirm") : stage === "done" ? $("after") : null;
     if (target) target.focus();
-    $("stages").scrollIntoView({ block: "start", behavior: "smooth" });
+    $("stages").scrollIntoView({ block: "start", behavior: calmMotion() ? "auto" : "smooth" });
   }
 
   function showErrors(errors) {

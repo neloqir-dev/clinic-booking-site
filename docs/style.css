@@ -416,7 +416,7 @@ h2 {
 .avail-day span { display: block; }
 .avail-week { font-size: 0.75rem; }
 .avail-date { font-weight: 700; font-size: 0.95rem; }
-.avail-closed { font-size: 0.6875rem; }
+.avail-closed { font-size: 0.75rem; }
 .avail-day.is-sat { color: var(--sat); background: #f1f6fc !important; }
 .avail-day.is-sun { color: var(--sun); background: #fdf3f4 !important; }
 .avail-day.is-closed { color: var(--ai-soft); background: var(--shade) !important; }
@@ -476,7 +476,7 @@ h2 {
   border-radius: 0.25rem;
   background: var(--alert);
   color: var(--white);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   line-height: 1.6;
   vertical-align: 0.1em;
 }
