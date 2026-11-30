@@ -25,6 +25,19 @@
   </header>
 
   <main>
+    <div class="shop">
+      <div>
+        <p class="shop-kind">首・肩・腰の整体</p>
+        <p class="shop-name">せぼね堂</p>
+        <dl class="shop-facts">
+          <div><dt>場所</dt><dd>見本駅 北口から歩いて4分</dd></div>
+          <div><dt>営業時間</dt><dd>10時〜20時(土日は18時まで)</dd></div>
+          <div><dt>定休日</dt><dd>水曜休み</dd></div>
+        </dl>
+      </div>
+      <a class="button" href="#book">空き状況を見て予約する</a>
+    </div>
+
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-text">
         <h1 id="hero-title">今日は、<br>どこが<br>つらいですか。</h1>
@@ -155,12 +168,12 @@
           <fieldset class="step">
             <legend><span class="step-no">3</span>お客様のことを入力する</legend>
             <div class="field">
-              <label for="f-name">お名前</label>
+              <label for="f-name">お名前<span class="required">必須</span></label>
               <input id="f-name" name="name" type="text" autocomplete="name">
               <p class="error" id="e-name" hidden></p>
             </div>
             <div class="field">
-              <label for="f-email">メールアドレス</label>
+              <label for="f-email">メールアドレス<span class="required">必須</span></label>
               <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email">
               <p class="error" id="e-email" hidden></p>
             </div>
@@ -242,6 +255,10 @@
       <p><a href="https://github.com/neloqir-dev/clinic-booking-site">このページの作りと説明(GitHub)</a></p>
     </div>
   </footer>
+
+  <div class="bottom-book" id="bottom-book">
+    <a class="button" href="#book">空き状況を見て予約する</a>
+  </div>
 
   <script src="config.js"></script>
   <script src="logic.js"></script>

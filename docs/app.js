@@ -128,6 +128,12 @@
       li.appendChild(name);
       li.appendChild(el("span", { class: "menu-time" }, menu.minutes + "分"));
       li.appendChild(el("span", { class: "menu-price" }, Logic.formatPrice(menu.price)));
+      var book = el("button", { type: "button", class: "menu-book", "aria-label": menu.name + "を予約する" }, "予約する");
+      book.addEventListener("click", function () {
+        chooseMenu(menu.id);
+        showStage("input");
+      });
+      li.appendChild(book);
       $("menu-list").appendChild(li);
     });
   }
@@ -175,7 +181,7 @@
     head.appendChild(el("th", { scope: "col", class: "avail-corner" }, "時刻"));
     week.days.forEach(function (day) {
       var p = day.date.split("-").map(Number);
-      var th = el("th", { scope: "col", class: "avail-day" + (day.closed ? " is-closed" : "") });
+      var th = el("th", { scope: "col", class: "avail-day" + (day.closed ? " is-closed" : day.weekday === 6 ? " is-sat" : day.weekday === 0 ? " is-sun" : "") });
       th.appendChild(el("span", { class: "avail-week" }, Logic.WEEKDAYS[day.weekday]));
       th.appendChild(el("span", { class: "avail-date" }, p[1] + "/" + p[2]));
       if (day.closed) th.appendChild(el("span", { class: "avail-closed" }, "休み"));
@@ -418,4 +424,20 @@
   drawMenuChoices();
   drawWeek();
   drawSummary();
+
+  // 表の日にちの見出しを、上の帯のすぐ下に留める(スマートフォンでは帯を留めないので 0)
+  function setStickyTop() {
+    var top = document.querySelector(".top");
+    var fixed = getComputedStyle(top).position === "sticky";
+    document.documentElement.style.setProperty("--sticky-top", (fixed ? top.offsetHeight : 0) + "px");
+  }
+  setStickyTop();
+  window.addEventListener("resize", setStickyTop);
+
+  // スマートフォンの下のボタンは、予約の欄が見えている間は隠す
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      $("bottom-book").classList.toggle("is-hidden", entries[0].isIntersecting);
+    }, { threshold: 0.02 }).observe($("book"));
+  }
 })();
