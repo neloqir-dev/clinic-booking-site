@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>せぼね堂|首・肩・腰の整体(制作見本)</title>
+  <meta name="description" content="架空の整体院を題材にした、予約つきの店舗サイトの制作見本です。予約の内容はどこにも送信されません。">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p class="sample-note">制作見本です。この整体院は架空で、予約の内容はどこにも送信されません。</p>
+
+  <header class="top">
+    <a class="brand" href="#">せぼね堂</a>
+    <nav aria-label="ページ内の移動">
+      <a href="#menu">メニューと料金</a>
+      <a href="#first">はじめての方へ</a>
+      <a href="#hours">営業時間と場所</a>
+      <a class="nav-book" href="#book">予約する</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <h1 id="hero-title">今日は、<br>どこが<br>つらいですか。</h1>
+        <p>つらい場所を選ぶと、合うメニューをご案内します。</p>
+        <div class="parts" id="parts" role="group" aria-label="つらい場所"></div>
+      </div>
+
+      <div class="spine-wrap">
+        <svg class="spine" id="spine" viewBox="0 0 220 560" aria-hidden="true"></svg>
+      </div>
+
+      <div class="advice" id="advice" aria-live="polite">
+        <p class="advice-empty" id="advice-empty">背骨の図か、左のボタンから選んでください。</p>
+        <div id="advice-body" hidden>
+          <p class="advice-part" id="advice-part"></p>
+          <p class="advice-menu" id="advice-menu"></p>
+          <p class="advice-fact" id="advice-fact"></p>
+          <p class="advice-reason" id="advice-reason"></p>
+          <a class="button" id="advice-book" href="#book">このメニューで予約する</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="menu" aria-labelledby="menu-title">
+      <div class="wrap">
+        <h2 id="menu-title">メニューと料金</h2>
+        <p class="lead">料金はすべて税込です。回数券や、追加の料金はありません。</p>
+        <ul class="menu-list" id="menu-list"></ul>
+      </div>
+    </section>
+
+    <section class="wrap first" id="first" aria-labelledby="first-title">
+      <h2 id="first-title">はじめての方へ</h2>
+      <p class="lead">最初の回は、検査に時間をかけます。動きやすい服でお越しください。着替えもご用意しています。</p>
+      <ol class="flow">
+        <li><h3>お話をうかがう</h3><p>いつから、どんなときにつらいか。仕事や寝るときの姿勢もうかがいます。</p></li>
+        <li><h3>動きを確かめる</h3><p>立つ、曲げる、ひねる。どの動きで、どこに負担がかかっているかを見ます。</p></li>
+        <li><h3>整える</h3><p>強く押したり、音を鳴らしたりはしません。痛みがあれば、すぐにお伝えください。</p></li>
+        <li><h3>家でできることを伝える</h3><p>座り方や、1分でできる体操をお伝えします。次の予約をその場で勧めることはしません。</p></li>
+      </ol>
+    </section>
+
+    <section class="band" id="hours" aria-labelledby="hours-title">
+      <div class="wrap hours-grid">
+        <div>
+          <h2 id="hours-title">営業時間と場所</h2>
+          <table class="hours-table">
+            <tbody>
+              <tr><th scope="row">月・火・木・金</th><td>10時〜20時</td></tr>
+              <tr><th scope="row">土・日</th><td>10時〜18時</td></tr>
+              <tr><th scope="row">水</th><td>お休み</td></tr>
+            </tbody>
+          </table>
+          <p class="small">予約のみで受けています。前日までにご予約ください。</p>
+        </div>
+        <div>
+          <svg class="route" viewBox="0 0 420 150" role="img" aria-label="見本駅の北口から、せぼね堂まで歩いて4分の道のり">
+            <path d="M40 104 H170 V46 H360" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 13"/>
+            <rect x="14" y="82" width="52" height="44" rx="10" fill="currentColor"/>
+            <circle cx="360" cy="46" r="20" fill="#e9a53f"/>
+            <text x="40" y="145" text-anchor="middle">見本駅 北口</text>
+            <text x="360" y="92" text-anchor="middle">せぼね堂</text>
+            <text x="182" y="88">角を右へ</text>
+          </svg>
+          <p>東京都見本区架空町1-2-3 見本ビル2階</p>
+          <p>見本駅の北口から、歩いて4分です。</p>
+          <p class="small">住所と駅は、見本のための架空のものです。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap book" id="book" aria-labelledby="book-title">
+      <h2 id="book-title">予約する</h2>
+      <p class="lead" id="book-mode"></p>
+
+      <div class="book-grid">
+        <form id="book-form" novalidate>
+          <fieldset class="step">
+            <legend><span class="step-no">1</span>メニューを選ぶ</legend>
+            <div class="choices" id="menu-choices"></div>
+            <p class="error" id="e-menu" hidden></p>
+          </fieldset>
+
+          <fieldset class="step">
+            <legend><span class="step-no">2</span>日にちと時刻を選ぶ</legend>
+            <div class="days" id="days" role="group" aria-label="日にち"></div>
+            <p class="error" id="e-date" hidden></p>
+            <div class="times" id="times" role="group" aria-label="時刻"></div>
+            <p class="times-hint" id="times-hint"></p>
+            <p class="error" id="e-time" hidden></p>
+          </fieldset>
+
+          <fieldset class="step">
+            <legend><span class="step-no">3</span>お客様のことを入力する</legend>
+            <div class="field">
+              <label for="f-name">お名前</label>
+              <input id="f-name" name="name" type="text" autocomplete="name">
+              <p class="error" id="e-name" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-email">メールアドレス</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email">
+              <p class="error" id="e-email" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-phone">電話番号 <span class="optional">入れなくても予約できます</span></label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel">
+              <p class="error" id="e-phone" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-note">気になること <span class="optional">入れなくても予約できます</span></label>
+              <textarea id="f-note" name="note" rows="3"></textarea>
+              <p class="error" id="e-note" hidden></p>
+            </div>
+            <div class="field hp" aria-hidden="true">
+              <label for="f-website">この欄は空のままにしてください</label>
+              <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+          </fieldset>
+
+          <button class="button button-wide" type="submit" id="submit">この内容で予約する</button>
+          <p class="notice" id="notice" role="status" hidden></p>
+        </form>
+
+        <aside class="summary" aria-labelledby="summary-title">
+          <h3 id="summary-title">ご予約の内容</h3>
+          <dl>
+            <div><dt>メニュー</dt><dd id="s-menu">まだ選んでいません</dd></div>
+            <div><dt>日時</dt><dd id="s-when">まだ選んでいません</dd></div>
+            <div><dt>料金</dt><dd id="s-price">メニューを選ぶと表示されます</dd></div>
+          </dl>
+          <p class="small">お支払いは、当日に店頭でお願いします。変更や取り消しは、前日までにご連絡ください。</p>
+        </aside>
+      </div>
+
+      <div class="after" id="after" hidden tabindex="-1">
+        <h3>予約を受け付けました</h3>
+        <p class="after-receipt">受付番号 <strong id="after-receipt"></strong></p>
+        <p id="after-text"></p>
+        <div class="behind">
+          <h4>このとき、お店の側で起きること</h4>
+          <p class="small">予約が入ると、お店には通知が届き、予約の表に1行が自動で足されます。下は、今の予約で届く内容です。</p>
+          <div class="behind-grid">
+            <div>
+              <p class="behind-label">お店に届く通知</p>
+              <pre class="behind-message" id="after-message"></pre>
+            </div>
+            <div>
+              <p class="behind-label">予約の表に足される行</p>
+              <div class="behind-table-wrap">
+                <table class="behind-table">
+                  <thead><tr><th>受付番号</th><th>お名前</th><th>希望日</th><th>時間</th><th>内容</th><th>対応状況</th></tr></thead>
+                  <tbody id="after-row"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>このページは、予約つきの店舗サイトの制作見本です。「せぼね堂」と、メニュー、料金、住所はすべて架空のものです。</p>
+      <p><a href="https://github.com/neloqir-dev/clinic-booking-site">このページの作りと説明(GitHub)</a></p>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

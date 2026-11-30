@@ -1,0 +1,431 @@
+/* 整体院の予約サイト。
+   色は、藍染めの施術着と、温めるための湯たんぽから取っている。 */
+:root {
+  --ai: #1d3b47;
+  --ai-soft: #4f7078;
+  --bone: #f1f4f1;
+  --mist: #dbe4e1;
+  --warm: #e9a53f;
+  --warm-pale: #fbe9c6;
+  --white: #ffffff;
+  --alert: #a3341c;
+
+  --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.3rem;
+  --step-2: 1.9rem;
+  --step-3: 2.6rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+
+body {
+  margin: 0;
+  background: var(--bone);
+  color: var(--ai);
+  font-family: var(--font);
+  font-weight: 500;
+  font-size: var(--step-0);
+  line-height: 1.85;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, h4, p, ol, ul, dl, dd, fieldset, legend, pre { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+
+:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+
+h2 {
+  font-weight: 900;
+  font-size: var(--step-3);
+  line-height: 1.3;
+  margin-bottom: 1rem;
+}
+.lead { max-width: 38rem; margin-bottom: 2.5rem; }
+.small { font-size: var(--step--1); line-height: 1.75; color: var(--ai-soft); }
+
+.wrap { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+
+.sample-note {
+  background: var(--ai);
+  color: var(--bone);
+  font-size: var(--step--1);
+  line-height: 1.6;
+  padding: 0.5rem 1.25rem;
+  text-align: center;
+}
+
+.button {
+  display: inline-block;
+  background: var(--ai);
+  color: var(--bone);
+  border: 0;
+  border-radius: 1rem;
+  padding: 0.85rem 1.6rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: #12262e; }
+.button:disabled { opacity: 0.6; cursor: wait; }
+.button-wide { width: 100%; font-size: var(--step-1); padding: 1.1rem; }
+
+/* ---------- 上の帯 ---------- */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem max(1.25rem, calc((100% - 64rem) / 2));
+  background: rgba(241, 244, 241, 0.94);
+  border-bottom: 2px solid var(--ai);
+}
+.brand { font-weight: 900; font-size: var(--step-1); text-decoration: none; letter-spacing: 0.08em; }
+.top nav { display: flex; align-items: center; gap: 1.5rem; font-size: 0.95rem; font-weight: 700; }
+.top nav a { text-decoration: none; padding: 0.3rem 0; }
+.top nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.top .nav-book {
+  background: var(--warm);
+  border-radius: 0.8rem;
+  padding: 0.45rem 1.1rem;
+}
+
+/* ---------- 冒頭: 背骨の図から選ぶ ---------- */
+.hero {
+  width: min(100% - 2.5rem, 64rem);
+  margin-inline: auto;
+  padding: 3.5rem 0 5rem;
+  display: grid;
+  grid-template-columns: 1fr 13.5rem 19rem;
+  gap: 2.5rem;
+  align-items: center;
+}
+.hero h1 {
+  font-weight: 900;
+  font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+  line-height: 1.25;
+  margin-bottom: 1.5rem;
+}
+.parts { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+.parts button {
+  background: var(--white);
+  border: 2px solid var(--ai);
+  border-radius: 1rem;
+  min-width: 4.2rem;
+  padding: 0.55rem 1rem;
+  font-weight: 700;
+  font-size: var(--step-1);
+  line-height: 1.3;
+  cursor: pointer;
+}
+.parts button[aria-pressed="true"] { background: var(--warm); }
+
+.spine { display: block; width: 100%; height: auto; overflow: visible; }
+.bone-group { fill: var(--ai); cursor: pointer; transition: fill 0.2s; }
+.bone-group:hover { fill: var(--ai-soft); }
+.bone-group.is-on { fill: var(--warm); }
+
+.advice {
+  align-self: center;
+  border: 2px dashed var(--ai-soft);
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+  min-height: 17rem;
+  display: grid;
+  align-content: center;
+}
+.advice.is-filled { background: var(--warm-pale); border: 2px solid var(--ai); }
+.advice-empty { color: var(--ai-soft); }
+.advice-part { font-size: var(--step--1); font-weight: 700; }
+.advice-menu { font-weight: 900; font-size: var(--step-2); line-height: 1.35; margin-top: 0.25rem; }
+.advice-fact { font-weight: 700; margin-top: 0.25rem; }
+.advice-reason { margin: 0.75rem 0 1.25rem; font-size: 0.97rem; }
+
+/* ---------- 色のついた帯 ---------- */
+.band { background: var(--mist); padding: 5rem 0; }
+
+.menu-list { border-top: 2px solid var(--ai); max-width: 44rem; }
+.menu-list li {
+  display: grid;
+  grid-template-columns: 1fr 4rem 6rem;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--ai-soft);
+}
+.menu-name { font-weight: 700; font-size: var(--step-1); }
+.menu-time { text-align: right; }
+.menu-price { text-align: right; font-weight: 900; font-size: var(--step-1); }
+
+/* ---------- はじめての方へ ---------- */
+.first { padding: 5rem 0; }
+.flow {
+  counter-reset: flow;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+}
+.flow li {
+  counter-increment: flow;
+  background: var(--white);
+  border-radius: 1.25rem;
+  padding: 1.5rem 1.25rem;
+  position: relative;
+}
+.flow li::before {
+  content: counter(flow);
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: var(--ai);
+  color: var(--bone);
+  font-weight: 900;
+  margin-bottom: 0.9rem;
+}
+.flow h3 { font-weight: 900; font-size: 1.15rem; line-height: 1.5; margin-bottom: 0.4rem; }
+.flow p { font-size: 0.95rem; line-height: 1.8; }
+
+/* ---------- 営業時間と場所 ---------- */
+.hours-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start; }
+.hours-table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ai); margin-bottom: 1rem; }
+.hours-table th, .hours-table td {
+  text-align: left;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--ai-soft);
+  font-size: var(--step-1);
+}
+.hours-table th { font-weight: 700; }
+.hours-table td { text-align: right; font-weight: 900; }
+.route { width: 100%; height: auto; display: block; margin-bottom: 1rem; }
+.route text { font: 700 15px var(--font); fill: var(--ai); }
+
+/* ---------- 予約 ---------- */
+.book { padding: 5rem 0 6rem; }
+.book-grid { display: grid; grid-template-columns: 1fr 19rem; gap: 2.5rem; align-items: start; }
+
+.step { margin-bottom: 2.75rem; }
+.step > legend {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 900;
+  font-size: var(--step-1);
+  margin-bottom: 1rem;
+}
+.step-no {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--ai);
+  color: var(--bone);
+  flex: none;
+}
+
+.choices { display: grid; gap: 0.6rem; }
+.choice {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.9rem;
+  align-items: center;
+  background: var(--white);
+  border: 2px solid var(--mist);
+  border-radius: 1rem;
+  padding: 0.9rem 1.1rem;
+  cursor: pointer;
+}
+.choice:has(input:checked) { border-color: var(--ai); background: var(--warm-pale); }
+.choice input { width: 1.3rem; height: 1.3rem; accent-color: var(--ai); }
+.choice-name { font-weight: 700; }
+.choice-fact { font-size: 0.95rem; white-space: nowrap; }
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+}
+.day {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  background: var(--white);
+  border: 2px solid var(--mist);
+  border-radius: 1rem;
+  padding: 0.6rem 0.2rem 0.7rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.day-week { font-size: var(--step--1); }
+.day-num { font-weight: 900; font-size: var(--step-2); line-height: 1.1; }
+.day-month {
+  position: absolute;
+  top: -0.7rem;
+  left: 0.5rem;
+  background: var(--ai);
+  color: var(--bone);
+  border-radius: 0.5rem;
+  padding: 0 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.day-closed { font-size: 0.75rem; }
+.day:disabled { background: transparent; border-style: dashed; border-color: var(--ai-soft); color: var(--ai-soft); cursor: not-allowed; }
+.day:disabled .day-num { font-size: var(--step-1); font-weight: 500; }
+.day[aria-pressed="true"] { background: var(--warm); border-color: var(--ai); }
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+.times:empty { margin-top: 0; }
+.time {
+  background: var(--white);
+  border: 2px solid var(--mist);
+  border-radius: 0.8rem;
+  padding: 0.55rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.time:disabled { background: transparent; color: var(--ai-soft); text-decoration: line-through; cursor: not-allowed; }
+.time[aria-pressed="true"] { background: var(--warm); border-color: var(--ai); }
+.times-hint { margin-top: 0.75rem; font-size: var(--step--1); color: var(--ai-soft); }
+
+.field { margin-bottom: 1.25rem; }
+.field > label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.optional { font-weight: 500; font-size: var(--step--1); color: var(--ai-soft); margin-left: 0.5rem; }
+input[type="text"], input[type="email"], input[type="tel"], textarea {
+  width: 100%;
+  background: var(--white);
+  border: 2px solid var(--ai);
+  border-radius: 0.8rem;
+  padding: 0.7rem 0.9rem;
+}
+textarea { resize: vertical; line-height: 1.7; }
+[aria-invalid="true"] { border-color: var(--alert) !important; }
+.error { margin-top: 0.5rem; color: var(--alert); font-weight: 700; font-size: var(--step--1); }
+.hp { position: absolute; left: -9999px; }
+
+.notice {
+  margin-top: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 0.8rem;
+  background: var(--mist);
+  font-weight: 700;
+}
+.notice.is-error { background: var(--alert); color: var(--white); }
+
+.summary {
+  position: sticky;
+  top: 5.5rem;
+  background: var(--ai);
+  color: var(--bone);
+  border-radius: 1.5rem;
+  padding: 1.75rem;
+}
+.summary h3 { font-weight: 900; font-size: var(--step-1); margin-bottom: 0.75rem; }
+.summary dl div { padding: 0.8rem 0; border-top: 1px solid rgba(241, 244, 241, 0.3); }
+.summary dt { font-size: var(--step--1); color: var(--warm); font-weight: 700; }
+.summary dd { font-weight: 700; line-height: 1.6; }
+.summary .small { color: var(--mist); margin-top: 0.75rem; padding-top: 1rem; border-top: 1px solid rgba(241, 244, 241, 0.3); }
+
+.after {
+  margin-top: 3rem;
+  background: var(--warm-pale);
+  border: 2px solid var(--ai);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  scroll-margin-top: 5.5rem;
+}
+.after:focus { outline: none; }
+.after h3 { font-weight: 900; font-size: var(--step-2); line-height: 1.4; }
+.after-receipt { font-weight: 700; margin: 0.25rem 0 0.75rem; }
+.after-receipt strong { font-weight: 900; font-size: var(--step-1); margin-left: 0.4rem; }
+
+.behind { margin-top: 2rem; padding-top: 1.75rem; border-top: 2px dashed var(--ai); }
+.behind h4 { font-weight: 900; font-size: var(--step-1); margin-bottom: 0.4rem; }
+.behind-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 1.5rem; margin-top: 1.25rem; }
+.behind-label { font-weight: 700; font-size: var(--step--1); margin-bottom: 0.4rem; }
+.behind-message {
+  background: var(--white);
+  border-radius: 1rem 1rem 1rem 0.2rem;
+  padding: 1rem 1.1rem;
+  font-family: var(--font);
+  font-size: 0.92rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.behind-table-wrap { overflow-x: auto; background: var(--white); border-radius: 0.6rem; }
+.behind-table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: 0.85rem; line-height: 1.6; }
+.behind-table th, .behind-table td { border: 1px solid var(--mist); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; white-space: pre-line; }
+.behind-table td:nth-child(-n+4) { white-space: nowrap; }
+.behind-table th { background: var(--mist); font-weight: 700; white-space: nowrap; }
+
+/* ---------- 末尾 ---------- */
+.footer { background: var(--ai); color: var(--bone); padding: 2.5rem 0; font-size: var(--step--1); }
+.footer p + p { margin-top: 0.5rem; }
+
+/* ---------- 狭い画面 ---------- */
+@media (max-width: 56rem) {
+  :root { --step-3: 2rem; --step-2: 1.55rem; --step-1: 1.15rem; }
+
+  .top nav a:not(.nav-book) { display: none; }
+
+  .hero {
+    grid-template-columns: 1fr 6.5rem;
+    grid-template-areas: "text spine" "advice advice";
+    gap: 1.5rem 1rem;
+    padding: 2rem 0 3.5rem;
+    align-items: start;
+  }
+  .hero-text { grid-area: text; }
+  .spine-wrap { grid-area: spine; }
+  .advice { grid-area: advice; min-height: 0; padding: 1.5rem; }
+  .hero h1 { font-size: clamp(1.7rem, 8.2vw, 2.6rem); }
+  .parts button { min-width: 3.6rem; padding: 0.5rem 0.8rem; }
+
+  .band, .first { padding: 3.5rem 0; }
+  .menu-list li { grid-template-columns: 1fr auto; gap: 0 1rem; }
+  .menu-name { grid-column: 1 / -1; }
+  .menu-time { text-align: left; }
+
+  .flow { grid-template-columns: 1fr 1fr; }
+  .hours-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+
+  .book { padding: 3.5rem 0 4rem; }
+  .book-grid { grid-template-columns: 1fr; }
+  .summary { position: static; order: -1; }
+  .choice { grid-template-columns: auto 1fr; }
+  .choice-fact { grid-column: 2; }
+  .days { gap: 0.35rem; }
+  .day { border-radius: 0.7rem; padding: 0.5rem 0 0.55rem; }
+  .day-num { font-size: 1.3rem; }
+  .day-month { left: 0.2rem; }
+  .behind-grid { grid-template-columns: 1fr; }
+  .after { padding: 1.5rem; }
+}
+
+@media (max-width: 30rem) {
+  .flow { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
