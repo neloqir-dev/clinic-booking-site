@@ -215,3 +215,46 @@ test("ページで使っている写真は、すべてREADMEに出どころを�
   assert.ok(readme.includes("MITライセンスの対象ではありません"));
   assert.ok(html.includes("Pexels"));
 });
+
+// index.html の頭にある、枠の処理を取り出して動かす。framed は、枠の中で開かれたか。
+function runFrameGuard(framed) {
+  const html = fs.readFileSync(path.join(__dirname, "../docs/index.html"), "utf8");
+  const code = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const node = () => ({ style: { setProperty(key, value) { this[key] = value; } }, children: [], appendChild(child) { this.children.push(child); } });
+  const content = node();
+  const document = {
+    documentElement: node(), body: node(), createElement: node,
+    addEventListener(name, run) { if (name === "DOMContentLoaded") this.ready = run; }
+  };
+  document.body.children.push(content);
+  const self = {};
+  const window = { self, top: framed ? {} : self, location: { href: "https://example.com/" } };
+  new Function("window", "document", code)(window, document);
+  const during = document.documentElement.style.display;
+  if (document.ready) document.ready();
+  return { during, content, root: document.documentElement, body: document.body };
+}
+
+test("ほかのサイトの枠の中では、中身を隠して、新しい画面で開くリンクを出す", () => {
+  const page = runFrameGuard(true);
+  assert.equal(page.during, "none"); // 読みこみの途中も見せない
+  assert.equal(page.content.style.display, "none");
+  assert.equal(page.root.style.display, "");
+  const link = page.body.children.at(-1).children[0];
+  assert.equal(link.target, "_blank");
+  assert.equal(link.href, "https://example.com/");
+});
+
+test("ふつうに開いたときは、枠の処理は何も変えない", () => {
+  const page = runFrameGuard(false);
+  assert.equal(page.during, undefined);
+  assert.equal(page.content.style.display, undefined);
+  assert.equal(page.body.children.length, 1);
+});
+
+test("外のフォントを読んでいることを、ページの下に書いてある", () => {
+  const html = fs.readFileSync(path.join(__dirname, "../docs/index.html"), "utf8");
+  const footer = html.slice(html.indexOf("<footer"));
+  assert.ok(html.includes("fonts.googleapis.com"));
+  assert.match(footer, /フォント.*Google.*伝わります/);
+});

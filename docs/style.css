@@ -61,6 +61,8 @@ h2 {
   line-height: 1.4;
   margin-bottom: 0.75rem;
 }
+/* 文の最後の行に、1〜2字だけが落ちないようにする。語の途中でも折り返さない(対応するブラウザだけ) */
+p, dd, h3, figcaption { text-wrap: pretty; word-break: auto-phrase; }
 .lead { max-width: 38rem; margin-bottom: 2rem; }
 .small { font-size: var(--step--1); line-height: 1.7; color: var(--ai-soft); }
 
@@ -102,10 +104,12 @@ h2 {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.75rem max(1.25rem, calc((100% - 64rem) / 2));
+  padding: 0.625rem max(1.25rem, calc((100% - 64rem) / 2));
   background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid var(--mist);
 }
+/* 押せる範囲は、パソコンでも高さ44px以上にする */
+.brand, .top nav a, .footer a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .brand { font-weight: 900; font-size: 1.25rem; text-decoration: none; letter-spacing: 0.08em; }
 .top nav { display: flex; align-items: center; gap: 1.5rem; font-size: 0.9rem; font-weight: 700; }
 .top nav a { text-decoration: none; padding: 0.3rem 0; }
@@ -583,10 +587,13 @@ textarea { resize: vertical; line-height: 1.7; }
 /* ---------- 末尾 ---------- */
 .footer { background: var(--mame-white), var(--ai); color: var(--white); padding: 2.5rem 0; font-size: var(--step--1); }
 
+/* ほかのサイトの枠の中で開かれたときの案内 */
+#framed-note { padding: 1.25rem; }
+#framed-note a { display: flex; align-items: center; min-height: 2.75rem; }
+
 /* スマートフォンで、画面の下に留める予約のボタン */
 .bottom-book { display: none; }
 .footer p + p { margin-top: 0.25rem; }
-.footer a { display: inline-block; padding: 0.6rem 0; }
 
 /* ---------- 狭い画面 ---------- */
 @media (max-width: 56rem) {
@@ -616,7 +623,6 @@ textarea { resize: vertical; line-height: 1.7; }
   .staff-photo { width: 6.5rem; height: 6.5rem; border-radius: 1.4rem; }
   .shop { padding-top: 1rem; }
   .shop-name { display: none; } /* すぐ上の帯に店名があるので、くり返さない */
-  .brand { display: inline-block; padding: 0.25rem 0; }
   .shop .button { display: none; }
   .shop-facts { font-size: 0.8125rem; }
 
