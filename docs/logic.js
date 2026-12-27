@@ -109,7 +109,9 @@
 
   // 1週間分の空き状況の表。横が日にち、縦が時刻。
   // マスの state は open(予約できる)、taken(予約済み)、none(定休日・営業時間外)。
+  // taken(date, time, minutes) は、その時刻から minutes 分の間に予約が入っているかを返す関数。
   function weekTable(today, weekIndex, menuId, settings, taken) {
+    var minutes = (menu(menuId) || {}).minutes;
     var days = listDays(today, settings).slice(weekIndex * WEEK_DAYS, (weekIndex + 1) * WEEK_DAYS);
     var slotsByDay = days.map(function (day) { return timeSlots(day.date, menuId, settings); });
     var times = [];
@@ -122,7 +124,7 @@
         time: time,
         cells: days.map(function (day, i) {
           var state = slotsByDay[i].indexOf(time) === -1 ? "none"
-            : (taken && taken(day.date, time)) ? "taken" : "open";
+            : (taken && taken(day.date, time, minutes)) ? "taken" : "open";
           return { date: day.date, time: time, state: state };
         })
       };
@@ -130,9 +132,36 @@
     return { days: days, rows: rows };
   }
 
-  // 見本の画面で「埋まっている枠」を作る。日付と時刻から決まるので、開くたびに変わらない。
-  function isTakenInDemo(date, time) {
-    var text = date + "T" + time, hash = 2166136261;
+  // bookings([{ date, time, minutes }])のどれかと、time から minutes 分の間が少しでも重なるか。
+  // 前の予約が終わる時刻ちょうどから始まるものは、重ならない。
+  function hasOverlap(bookings, date, time, minutes) {
+    var start = toMinutes(time), end = start + minutes;
+    return bookings.some(function (b) {
+      var from = toMinutes(b.time);
+      return b.date === date && start < from + b.minutes && from < end;
+    });
+  }
+
+  // 見本の画面で、その日にすでに入っている予約を作る。日付と時刻から決まるので、開くたびに変わらない。
+  // 予約どうしは重ならず、営業時間の終わりも越えない。
+  function demoBookings(date, settings) {
+    var close = settings.closeByWeekday[weekday(date)];
+    var bookings = [];
+    if (close == null) return bookings;
+    var t = toMinutes(settings.open);
+    while (t < toMinutes(close)) {
+      var hash = hashOf(date + "T" + toTime(t));
+      var minutes = MENUS[Math.floor(hash / 10) % MENUS.length].minutes;
+      if (hash % 10 < 2 && t + minutes <= toMinutes(close)) {
+        bookings.push({ date: date, time: toTime(t), minutes: minutes });
+        t += Math.ceil(minutes / settings.stepMinutes) * settings.stepMinutes;
+      } else t += settings.stepMinutes;
+    }
+    return bookings;
+  }
+
+  function hashOf(text) {
+    var hash = 2166136261;
     for (var i = 0; i < text.length; i++) {
       hash ^= text.charCodeAt(i);
       hash = Math.imul(hash, 16777619);
@@ -141,7 +170,7 @@
     hash ^= hash >>> 15;
     hash = Math.imul(hash, 2246822507);
     hash ^= hash >>> 13;
-    return (hash >>> 0) % 10 < 3;
+    return hash >>> 0;
   }
 
   function text(value) { return value == null ? "" : String(value); }
@@ -166,7 +195,7 @@
     };
   }
 
-  // taken は、埋まっている枠かどうかを返す関数(省略すると、すべて空きとして扱う)
+  // taken(date, time, minutes) は、その間に予約が入っているかを返す関数(省略すると、すべて空きとして扱う)
   function validate(input, today, settings, taken) {
     if (input.website) return { ok: false, spam: true, errors: {} };
     var errors = {};
@@ -185,7 +214,7 @@
       if (!input.time) errors.time = "時刻を選んでください";
       else if (timeSlots(input.date, input.menu, settings).indexOf(input.time) === -1) {
         errors.time = "この時刻からは、選んだメニューを受けられません";
-      } else if (taken && taken(input.date, input.time)) {
+      } else if (taken && taken(input.date, input.time, menu(input.menu).minutes)) {
         errors.time = "この時刻は、すでに予約が入っています";
       }
     }
@@ -270,7 +299,8 @@
     weekCount: weekCount,
     weekTable: weekTable,
     timeSlots: timeSlots,
-    isTakenInDemo: isTakenInDemo,
+    hasOverlap: hasOverlap,
+    demoBookings: demoBookings,
     normalize: normalize,
     validate: validate,
     endTime: endTime,

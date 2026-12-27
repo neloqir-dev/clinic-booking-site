@@ -8,7 +8,7 @@
   var isDemo = !endpoint;
 
   var state = { part: "", menu: "", date: "", time: "", week: 0 };
-  var bookedHere = {}; // この画面で受け付けた枠(見本のときに、同じ枠を二度取れないようにする)
+  var bookedHere = []; // この画面で受け付けた予約(見本のときに、時間の重なる予約を取れないようにする)
   var sequence = 0;
 
   // 動きを減らす設定にしている端末では、なめらかなスクロールを使わない
@@ -31,9 +31,10 @@
   }
   var today = todayInJapan();
 
-  function isTaken(date, time) {
-    if (bookedHere[date + " " + time]) return true;
-    return isDemo && Logic.isTakenInDemo(date, time);
+  // その時刻から minutes 分の間に、すでに入っている予約と重なるか
+  function isTaken(date, time, minutes) {
+    var bookings = isDemo ? bookedHere.concat(Logic.demoBookings(date, settings)) : bookedHere;
+    return Logic.hasOverlap(bookings, date, time, minutes);
   }
 
   // ---------- 背骨の図 ----------
@@ -162,8 +163,9 @@
     state.menu = menuId;
     var input = document.querySelector('input[name="menu"][value="' + menuId + '"]');
     if (input) input.checked = true;
-    // メニューの長さが変わると、選んでいた時刻から始められなくなることがある
-    if (state.date && state.time && Logic.timeSlots(state.date, menuId, settings).indexOf(state.time) === -1) {
+    // メニューの長さが変わると、選んでいた時刻から始められなくなったり、次の予約に重なったりすることがある
+    if (state.date && state.time && (Logic.timeSlots(state.date, menuId, settings).indexOf(state.time) === -1 ||
+      isTaken(state.date, state.time, Logic.menu(menuId).minutes))) {
       state.date = "";
       state.time = "";
     }
@@ -350,7 +352,7 @@
       });
       row.appendChild(tr);
     }
-    bookedHere[input.date + " " + input.time] = true;
+    bookedHere.push({ date: input.date, time: input.time, minutes: menu.minutes });
     pending = null;
     state.date = "";
     state.time = "";

@@ -45,16 +45,33 @@ test("施術が終わりの時刻を越える枠は出さない", () => {
   assert.deepEqual(Logic.timeSlots("2026-12-02", "back", S), []); // 定休日
 });
 
-test("見本の「埋まっている枠」は、開くたびに変わらず、空きも残る", () => {
-  let taken = 0, total = 0;
-  for (const day of Logic.listDays(TODAY, S)) {
-    for (const time of Logic.timeSlots(day.date, "back", S)) {
-      total++;
-      if (Logic.isTakenInDemo(day.date, time)) taken++;
-      assert.equal(Logic.isTakenInDemo(day.date, time), Logic.isTakenInDemo(day.date, time));
+test("見本の「すでに入っている予約」は、開くたびに変わらず、どのメニューにも空きが残る", () => {
+  for (const menu of Logic.MENUS) {
+    let taken = 0, total = 0;
+    for (const day of Logic.listDays(TODAY, S)) {
+      const bookings = Logic.demoBookings(day.date, S);
+      assert.deepEqual(bookings, Logic.demoBookings(day.date, S));
+      for (const time of Logic.timeSlots(day.date, menu.id, S)) {
+        total++;
+        if (Logic.hasOverlap(bookings, day.date, time, menu.minutes)) taken++;
+      }
     }
+    assert.ok(taken > total * 0.1 && taken < total * 0.8, `${menu.id} ${taken}/${total}`);
   }
-  assert.ok(taken > total * 0.1 && taken < total * 0.5, `${taken}/${total}`);
+});
+
+test("見本の「すでに入っている予約」は、たがいに重ならず、営業時間に収まる", () => {
+  const minutesOf = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  for (let i = 0; i < 365; i++) {
+    const date = Logic.addDays(TODAY, i);
+    const close = S.closeByWeekday[Logic.weekday(date)];
+    const bookings = Logic.demoBookings(date, S);
+    if (close == null) assert.deepEqual(bookings, []);
+    bookings.forEach((b, n) => {
+      assert.ok(minutesOf(b.time) + b.minutes <= minutesOf(close), `${date} ${b.time}`);
+      assert.equal(Logic.hasOverlap(bookings.slice(n + 1), date, b.time, b.minutes), false, `${date} ${b.time}`);
+    });
+  }
 });
 
 test("正しい予約は通る", () => {
@@ -77,6 +94,36 @@ test("すでに予約が入っている枠は断る", () => {
   const taken = (date, time) => date === "2026-12-01" && time === "10:00";
   assert.match(Logic.validate(valid(), TODAY, S, taken).errors.time, /すでに予約/);
   assert.equal(Logic.validate(valid({ time: "10:30" }), TODAY, S, taken).ok, true);
+});
+
+// 10:00 から80分(11:20 まで)の予約が1つ入っているとき
+const TEN_TO_1120 = [{ date: "2026-12-01", time: "10:00", minutes: 80 }];
+const takenByLong = (date, time, minutes) => Logic.hasOverlap(TEN_TO_1120, date, time, minutes);
+
+test("施術の途中から始まる予約は断り、終わったあとの予約は受ける", () => {
+  const at = (time) => Logic.validate(valid({ time }), TODAY, S, takenByLong);
+  for (const time of ["10:00", "10:30", "11:00"]) assert.match(at(time).errors.time || "", /すでに予約/, time);
+  assert.equal(at("11:30").ok, true);
+});
+
+test("終わりが次の予約にかかる、長いメニューは断る", () => {
+  const taken = (date, time, minutes) => Logic.hasOverlap([{ date: "2026-12-01", time: "12:00", minutes: 40 }], date, time, minutes);
+  assert.equal(Logic.validate(valid({ menu: "back", time: "11:00" }), TODAY, S, taken).ok, true); // 11:40 まで
+  assert.match(Logic.validate(valid({ menu: "whole", time: "11:00" }), TODAY, S, taken).errors.time || "", /すでに予約/); // 12:20 まで
+});
+
+test("前の予約が終わる時刻ちょうどからは取れ、1分でも重なれば取れない", () => {
+  assert.equal(Logic.hasOverlap(TEN_TO_1120, "2026-12-01", "11:20", 40), false);
+  assert.equal(Logic.hasOverlap(TEN_TO_1120, "2026-12-01", "11:19", 40), true);
+  assert.equal(Logic.hasOverlap(TEN_TO_1120, "2026-12-01", "09:20", 40), false);
+  assert.equal(Logic.hasOverlap(TEN_TO_1120, "2026-12-01", "09:21", 40), true);
+  assert.equal(Logic.hasOverlap(TEN_TO_1120, "2026-12-03", "10:30", 40), false); // 別の日
+});
+
+test("空き状況の表も、施術の途中の時刻を予約済みにする", () => {
+  const week = Logic.weekTable(TODAY, 0, "back", S, takenByLong);
+  const at = (time) => week.rows.find((r) => r.time === time).cells[0].state;
+  assert.deepEqual(["10:00", "10:30", "11:00", "11:30"].map(at), ["taken", "taken", "taken", "open"]);
 });
 
 test("足りない欄は、欄ごとに案内する", () => {
